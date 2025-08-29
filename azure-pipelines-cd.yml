@@ -66,7 +66,8 @@ stages:
           -WebsiteName $(websiteName)
           -PUL_ServerName $(sqlServerName)
           -PUL_DBLogin $(dbLogin)
-          -PUL_DBPassword $(PUL_DBPassword)
+          -PUL_DBPassword "$(PUL_DBPassword)"
+          -PUL_DBPasswordForTest "$(PUL_DBPasswordForTest)"
           -PUL_DBName $(dbName)
           -PUL_DBCollation $(dbCollation)
           -PUL_DBEdition $(dbEdition)
