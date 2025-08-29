@@ -58,8 +58,8 @@ stages:
 
         # Your ARM files came from CI artifact. Adjust the paths if your repo structure differs.
         templateLocation: 'Linked artifact'
-        csmFile: '$(Pipeline.Workspace)/build/drop/infra/FullEnvironmentSetup.json'
-        csmParametersFile: '$(Pipeline.Workspace)/build/drop/infra/FullEnvironmentSetup.parameters.json'
+        csmFile: '$(Pipeline.Workspace)/build/drop/PartsUnlimited-aspnet45/env/PartsUnlimitedEnv/Templates/FullEnvironmentSetup.json'
+        csmParametersFile: '$(Pipeline.Workspace)/build/drop/PartsUnlimited-aspnet45/env/PartsUnlimitedEnv/Templates/FullEnvironmentSetup.json'
 
         # You can override parameters here (overrides win over parameters file)
         overrideParameters: >
