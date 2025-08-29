@@ -10,8 +10,8 @@ resources:
 variables:
   azureServiceConnection: 'MyServiceConnection'        # ADO service connection
   subscriptionId: '65c90974-c20c-4273-abe0-6e70a2b3e2c5'
-  resourceGroupName: 'dotnet-rg-westus'
-  location: 'West US'
+  resourceGroupName: 'dotnet-rg-south'
+  location: 'South Central US'
   websiteName: 'dotnetwebapp01'                        # ARM param + WebApp name
   hostingPlanName: 'dotnetasp01'                       # ARM param
   hostingPlanSku: 'S1'                                 # ARM param
