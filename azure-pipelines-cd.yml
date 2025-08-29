@@ -1,0 +1,105 @@
+# Triggers when the CI pipeline (below) completes and publishes artifacts
+resources:
+  pipelines:
+  - pipeline: build            # alias used in this file
+    source: PartsUnlimitedDotnet-ci-pipeline     # e.g., PartsUnlimitedDotnet-CI
+    # branch: master           # optional: restrict to a branch
+    trigger: true              # auto-run CD when CI finishes
+
+# Common variables (edit these)
+variables:
+  azureServiceConnection: 'MyServiceConnection'        # ADO service connection
+  subscriptionId: '65c90974-c20c-4273-abe0-6e70a2b3e2c5'
+  resourceGroupName: 'parts-unlimited'
+  location: 'East US'
+  websiteName: 'dotnetwebapp01'                        # ARM param + WebApp name
+  hostingPlanName: 'dotnetasp01'                       # ARM param
+  hostingPlanSku: 'B1'                                 # ARM param
+  sqlServerName: 'dotnetsql01'                         # ARM param
+  dbLogin: 'AdminUser'                                 # ARM param
+  dbName: 'PartsUnlimitedDB'                           # ARM param
+  dbCollation: 'SQL_Latin1_General_CP1_CI_AS'          # ARM param
+  dbEdition: 'Basic'                                   # ARM param
+
+# NOTE: Add secrets like PUL_DBPassword in the pipeline UI:
+# Variables -> New variable -> Name: PUL_DBPassword -> mark "Keep this value secret"
+
+stages:
+# -------------------- STAGE 1: INFRA (ARM) --------------------
+- stage: Infra
+  displayName: 'Deploy ARM Infrastructure'
+  jobs:
+  - job: DeployInfra
+    displayName: 'ARM Template Deployment'
+    pool:
+      vmImage: 'windows-2022'
+    steps:
+    # Download artifact from the CI run referenced above
+    - download: build
+      artifact: drop
+      displayName: 'Download CI artifact'
+
+    # (Optional) List files to confirm paths if needed
+    - powershell: |
+        Write-Host "Listing downloaded files:"
+        Get-ChildItem -Recurse "$(Pipeline.Workspace)\build\drop" | Select-Object FullName
+      displayName: 'Debug: List artifact contents'
+
+    # ARM template deployment (Resource Group scope)
+    - task: AzureResourceManagerTemplateDeployment@3
+      displayName: 'Deploy ARM template to Resource Group'
+      inputs:
+        deploymentScope: 'Resource Group'
+        azureResourceManagerConnection: '$(azureServiceConnection)'
+        subscriptionId: '$(subscriptionId)'
+        action: 'Create Or Update Resource Group'
+        resourceGroupName: '$(resourceGroupName)'
+        location: '$(location)'
+
+        # Your ARM files came from CI artifact. Adjust the paths if your repo structure differs.
+        templateLocation: 'Linked artifact'
+        csmFile: '$(Pipeline.Workspace)/build/drop/infra/FullEnvironmentSetup.json'
+        csmParametersFile: '$(Pipeline.Workspace)/build/drop/infra/FullEnvironmentSetup.parameters.json'
+
+        # You can override parameters here (overrides win over parameters file)
+        overrideParameters: >
+          -WebsiteName $(websiteName)
+          -PUL_ServerName $(sqlServerName)
+          -PUL_DBLogin $(dbLogin)
+          -PUL_DBPassword $(PUL_DBPassword)
+          -PUL_DBName $(dbName)
+          -PUL_DBCollation $(dbCollation)
+          -PUL_DBEdition $(dbEdition)
+          -PUL_HostingPlanName $(hostingPlanName)
+          -PUL_HostingPlanSKU $(hostingPlanSku)
+
+# -------------------- STAGE 2: APP DEPLOY --------------------
+- stage: App
+  displayName: 'Deploy Web App'
+  dependsOn: Infra
+  condition: succeeded()
+  jobs:
+  - job: DeployWebApp
+    displayName: 'Deploy ASP.NET package to App Service'
+    pool:
+      vmImage: 'windows-2022'
+    steps:
+    - download: build
+      artifact: drop
+      displayName: 'Download CI artifact'
+
+    # (Optional) show the zip path found
+    - powershell: |
+        Write-Host "Searching for web deploy package (*.zip) under drop..."
+        Get-ChildItem -Recurse "$(Pipeline.Workspace)\build\drop" -Include *.zip | Select-Object FullName
+      displayName: 'Debug: Find package zip'
+
+    - task: AzureWebApp@1
+      displayName: 'Deploy to Azure App Service'
+      inputs:
+        azureSubscription: '$(azureServiceConnection)'
+        appType: 'webApp'
+        appName: '$(websiteName)'
+        # Your CI produced a Web Deploy package .zip via VSBuild task (PackageAsSingleFile=true)
+        package: '$(Pipeline.Workspace)/build/drop/**/*.zip'
+        # Optional: for .NET Framework web.config transforms or app settings, you can add more inputs
