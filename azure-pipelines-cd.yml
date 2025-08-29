@@ -14,7 +14,7 @@ variables:
   location: 'East US'
   websiteName: 'dotnetwebapp01'                        # ARM param + WebApp name
   hostingPlanName: 'dotnetasp01'                       # ARM param
-  hostingPlanSku: 'B1'                                 # ARM param
+  hostingPlanSku: 'S1'                                 # ARM param
   sqlServerName: 'dotnetsql01'                         # ARM param
   dbLogin: 'AdminUser'                                 # ARM param
   dbName: 'PartsUnlimitedDB'                           # ARM param
