@@ -30,7 +30,7 @@
       "value": dotnetasp01
     },
     "PUL_HostingPlanSKU": {
-      "value": "Standard"
+      "value": "Shared"
     },
     "PUL_HostingPlanWorkerSize": {
       "value": "0"
