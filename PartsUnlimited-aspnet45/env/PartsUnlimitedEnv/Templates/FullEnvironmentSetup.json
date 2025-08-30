@@ -37,7 +37,7 @@
 		"PUL_HostingPlanSKU": {
 			"type": "string",
 
-			"defaultValue": "Standard"
+			"defaultValue": "D1"
 		},
 		"PUL_HostingPlanWorkerSize": {
 			"type": "string",
@@ -100,7 +100,7 @@
 		{
 			"name": "[concat(parameters('WebsiteName'), '-Insights')]",
 			"type": "Microsoft.Insights/components",
-			"location": "eastus",
+			"location": "[resourceGroup().location]",
 			"apiVersion": "2014-04-01",
 			"tags": {
 				"displayName": "insightsComponents"
@@ -128,7 +128,7 @@
 		{
 			"name": "[concat(parameters('PUL_HostingPlanName'), '-', resourceGroup().name)]",
 			"type": "Microsoft.Insights/autoscalesettings",
-			"location": "East US",
+			"location": "[resourceGroup().location]",
 			"apiVersion": "2014-04-01",
 			"dependsOn": [
 				"[resourceId('Microsoft.Web/serverfarms', parameters('PUL_HostingPlanName'))]"
