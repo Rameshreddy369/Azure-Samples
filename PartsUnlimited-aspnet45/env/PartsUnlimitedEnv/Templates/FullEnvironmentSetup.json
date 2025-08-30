@@ -37,12 +37,12 @@
 		"PUL_HostingPlanSKU": {
 			"type": "string",
 
-			"defaultValue": "D1"
+			"defaultValue": "B1"
 		},
 		"PUL_HostingPlanWorkerSize": {
 			"type": "string",
 
-			"defaultValue": "0"
+			"defaultValue": "1"
 		},
 		"EnableRules": {
 			"type": "bool",
